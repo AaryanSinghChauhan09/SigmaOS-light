@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# sigmaos-light — display color temperature / night light for SigmaOS.
+# redshift/hyprsunset/gammastep wrapper: status, temperature set, schedule.
+# Inspired by GNOME Night Light and f.lux.
+#
+# Commands:
+#   sigmaos-light status          Show color temp tool + current temp
+#   sigmaos-light temp K          Set color temperature in Kelvin (1000-6500)
+#   sigmaos-light off             Disable color temperature adjustment
+#   sigmaos-light auto            Enable sunset-to-sunrise schedule
+#   -h, --help                    Show this help
+#
+# Backend order: hyprsunset (Hyprland) > gammastep > redshift.
+# Exit code: 0 ok, 1 usage error, 2 no backend.
+
+set -u
+PROG="sigmaos-light"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  status     Show active backend and current temperature
+  temp K     Set temperature in Kelvin (e.g. 3400 for warm night light)
+  off        Disable adjustment / return to normal
+  auto       Enable location/schedule-based automatic mode
+  -h, --help Show this help
+EOF
+}
+
+backend() {
+    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprsunset >/dev/null 2>&1; then
+        echo hyprsunset
+    elif command -v gammastep >/dev/null 2>&1; then
+        echo gammastep
+    elif command -v redshift >/dev/null 2>&1; then
+        echo redshift
+    else
+        echo none
+    fi
+}
+BE="$(backend)"
+
+cmd_status() {
+    echo "Backend: $BE"
+    case "$BE" in
+        hyprsunset) hyprctl hyprsunset temperature 2>/dev/null || echo "  (query unsupported)" ;;
+        gammastep)  gammastep -O 2>/dev/null | grep -i temperature || echo "  (running)" ;;
+        redshift)   redshift -p 2>/dev/null | grep -i temperature || echo "  (running)" ;;
+        none)       echo "  No night-light backend found." ;;
+    esac
+}
+
+cmd_temp() {
+    local k="${1:-}"
+    [[ "$k" =~ ^[0-9]+$ ]] || { echo "Usage: $PROG temp <kelvin 1000-6500>" >&2; return 1; }
+    (( k < 1000 || k > 6500 )) && { echo "$PROG: temperature out of range (1000-6500K)" >&2; return 1; }
+    case "$BE" in
+        hyprsunset) hyprctl hyprsunset temperature "$k" && echo "Temperature -> ${k}K" ;;
+        gammastep)  gammastep -O "$k" -l 0:0 2>/dev/null || gammastep -O "$k" ;;
+        redshift)   redshift -O "$k" ;;
+        none)       echo "$PROG: no backend available" >&2; return 2 ;;
+    esac
+}
+
+cmd_off() {
+    case "$BE" in
+        hyprsunset) hyprctl hyprsunset temperature 6500 && echo "Color temperature reset." ;;
+        gammastep)  pkill -f 'gammastep.*-O' 2>/dev/null && echo "gammastep stopped." || echo "gammastep not running" ;;
+        redshift)   pkill -x redshift 2>/dev/null && echo "redshift stopped." || echo "redshift not running" ;;
+        none)       echo "$PROG: no backend available" >&2; return 2 ;;
+    esac
+}
+
+cmd_auto() {
+    case "$BE" in
+        hyprsunset)
+            # hyprsunset has no schedule; suggest a cron/systemd timer or
+            # manual temp at sunset/sunrise via sigmaos-scheduler.
+            cat <<'EOF'
+hyprsunset has no built-in schedule. Options:
+hyprsunset identity  # disables adjustment entirely
+sigmaos-light temp 3400   # warm
+sigmaos-light temp 6500   # neutral
+For automatic sunset/sunrise, wire sigmaos-light temp into a timer
+(e.g. sigmaos-cron or a systemd user timer keyed to sunrise/sunset).
+EOF
+            ;;
+        gammastep)
+            gammastep -c "$HOME/.config/gammastep/gammastep.conf" 2>/dev/null || \
+                gammastep & sleep 1; echo "gammastep auto mode started (location from config)."
+            ;;
+        redshift)
+            redshift -c "$HOME/.config/redshift.conf" 2>/dev/null & sleep 1
+            echo "redshift auto mode started."
+            ;;
+        none) echo "$PROG: no backend available" >&2; return 2 ;;
+    esac
+}
+
+case "${1:-status}" in
+    status)   cmd_status ;;
+    temp)     shift; cmd_temp "$@" ;;
+    off)      cmd_off ;;
+    auto)     cmd_auto ;;
+    -h|--help|help) usage; exit 0 ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
