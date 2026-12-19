@@ -1,6 +1,6 @@
 ---
 name: sigmaos-light-maintenance
-description: Maintain SigmaOS-light (sigmaos): Display color temperature / night light — hyprsunset/gammastep/redshift backend detection, temp set/off/auto.
+description: "Maintain SigmaOS-light (sigmaos): Display color temperature / night light — hyprsunset/gammastep/redshift backend detection, temp set/off/auto."
 ---
 
 # SigmaOS-light Maintenance & Parity Skill
