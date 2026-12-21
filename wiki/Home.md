@@ -4,7 +4,7 @@ Display color temperature / night light — hyprsunset/gammastep/redshift backen
 
 ## Overview
 
-`SigmaOS-light` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-light` — Display color temperature / night light — hyprsunset/gammastep/redshift backend detection, temp set/off/auto. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, tested code, and SigmaOS identity only.
 
