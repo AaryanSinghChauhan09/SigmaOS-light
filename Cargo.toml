@@ -3,7 +3,7 @@ name = "sigmaos-light"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Display color temperature / night light â hyprsunset/gammastep/redshift backend detection, temp set/off/auto."
+description = "Display color temperature / night light — hyprsunset/gammastep/redshift backend detection, temp set/off/auto."
 [[bin]]
 name = "sigmaos-light"
 path = "src/main.rs"
