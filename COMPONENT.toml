@@ -8,6 +8,7 @@ kind = "system_tool"
 version = "0.1.0"
 format = "bash"
 id = "sigmaos-light"
+language = "shell"
 license = "GPL-3.0-or-later"
 description = "Display color temperature / night light — hyprsunset/gammastep/redshift backend detection, temp set/off/auto."
 
