@@ -2,8 +2,8 @@
 
 - **Description:** Display color temperature / night light — hyprsunset/gammastep/redshift backend detection, temp set/off/auto.
 - **Kind:** system_tool
-- **Language:** Rust · **Maturity:** Stable
-- **Implementation:** Rust crate — 1 source file(s), ~50 non-empty LOC + shell tool(s): `sigmaos-light`
+- **Language:** shell · **Maturity:** Stable
+- **Implementation:** shell tool(s): `sigmaos-light`
 - **Tests:** `tests/` present
 - **Provides:** `display_management`
 
@@ -27,10 +27,6 @@ bash -n clean; status verified (no backend on X11 host, clean fallback)
 ## Quick start
 
 ```sh
-(no build recipe — see AGENTS.md)
-```
-
-```sh
 ./sigmaos-light --help
 ```
 
@@ -42,7 +38,8 @@ bash -n clean; status verified (no backend on X11 host, clean fallback)
 ## Build & Test
 
 ```sh
-(no build recipe — see AGENTS.md)
+bash -n sigmaos-light
+./sigmaos-light
 ```
 
 ## Agent notes
