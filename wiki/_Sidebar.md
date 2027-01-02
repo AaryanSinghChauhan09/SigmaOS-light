@@ -1,6 +1,7 @@
 ## SigmaOS-light
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-light — Development Plan
 - [light_Wiki](light_Wiki.md) — SigmaOS-light Component Wiki
 
 ## Fleet
