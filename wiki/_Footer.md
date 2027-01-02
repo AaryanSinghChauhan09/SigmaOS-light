@@ -1,0 +1,1 @@
+**SigmaOS-light** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-light) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-light/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
